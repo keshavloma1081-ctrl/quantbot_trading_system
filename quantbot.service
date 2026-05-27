@@ -1,0 +1,38 @@
+[Unit]
+Description=QuantBot Algorithmic Trading System
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=quantbot
+WorkingDirectory=/opt/quantbot
+EnvironmentFile=/opt/quantbot/.env
+ExecStart=/usr/bin/python3 /opt/quantbot/run.py --mode paper --no-check
+ExecStop=/usr/bin/python3 /opt/quantbot/run.py --kill
+Restart=on-failure
+RestartSec=30
+StandardOutput=append:/opt/quantbot/logs/quantbot.log
+StandardError=append:/opt/quantbot/logs/quantbot.log
+
+# Resource limits
+MemoryMax=2G
+CPUQuota=80%
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/quantbot/data /opt/quantbot/logs /opt/quantbot/models /opt/quantbot/data_cache
+
+[Install]
+WantedBy=multi-user.target
+
+# Installation:
+#   sudo cp quantbot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable quantbot
+#   sudo systemctl start quantbot
+#   sudo journalctl -u quantbot -f   # View logs

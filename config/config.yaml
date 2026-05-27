@@ -1,0 +1,89 @@
+system:
+  name: QuantBot
+  version: "1.0.0"
+  environment: paper  # paper | live
+  base_currency: USDT
+  log_level: INFO
+
+capital:
+  total: 1000000  # INR equivalent (~$12k)
+  max_single_strategy: 0.40
+  max_single_exchange: 0.30
+  cash_reserve: 0.10
+  emergency_cash: 0.05
+
+risk:
+  max_drawdown_halt: 0.10       # 10% portfolio DD = halt all trading
+  max_daily_loss: 0.03          # 3% daily loss = stop for the day
+  max_position_risk: 0.01       # 1% capital risk per trade (Kelly floor)
+  kelly_fraction: 0.25          # Quarter Kelly
+  max_correlated_positions: 3   # Max positions with correlation > 0.6
+  correlation_threshold: 0.60
+  max_leverage: 1.0             # Phase 1-2: no leverage
+
+exchanges:
+  binance:
+    api_key: ""        # Set in .env
+    api_secret: ""     # Set in .env
+    paper_mode: true
+    maker_fee: 0.001
+    taker_fee: 0.001
+  okx:
+    api_key: ""
+    api_secret: ""
+    passphrase: ""
+    paper_mode: true
+    maker_fee: 0.0008
+    taker_fee: 0.001
+
+strategies:
+  funding_rate_arb:
+    enabled: true
+    min_funding_rate_annualised: 0.15   # 15% APY threshold to enter
+    exit_funding_rate_annualised: 0.08  # 8% APY → exit
+    max_allocation: 0.30
+    check_interval_seconds: 300         # Check every 5 min
+    symbols: ["BTC/USDT", "ETH/USDT", "SOL/USDT", "BNB/USDT"]
+
+  cash_futures_arb:
+    enabled: true
+    min_basis_annualised: 0.09          # 9% APY threshold
+    exit_days_before_expiry: 2
+    max_allocation: 0.30
+    symbols: ["NIFTY", "BANKNIFTY"]
+
+  pairs_trading:
+    enabled: false                      # Enable in Phase 2
+    zscore_entry: 2.0
+    zscore_exit: 0.0
+    zscore_stop: 3.5
+    lookback_days: 60
+    min_correlation: 0.75
+    pairs:
+      - ["BTC/USDT", "ETH/USDT"]
+      - ["HDFCBANK", "ICICIBANK"]
+
+data:
+  ohlcv_timeframes: ["1m", "5m", "15m", "1h", "1d"]
+  orderbook_depth: 20
+  tick_history_days: 30
+  cache_dir: "./data_cache"
+  quality:
+    max_gap_minutes: 5
+    outlier_z_threshold: 5.0
+    min_volume_filter: 1000   # USDT
+
+monitoring:
+  telegram_bot_token: ""      # Set in .env
+  telegram_chat_id: ""
+  alert_on_fill: true
+  alert_on_drawdown: true
+  alert_on_error: true
+  daily_report_time: "08:00"  # IST
+
+backtester:
+  initial_capital: 100000
+  commission: 0.001
+  slippage_bps: 5             # 5 basis points slippage
+  walk_forward_train_days: 252
+  walk_forward_test_days: 63
